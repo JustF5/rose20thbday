@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>سنة العشرين - روز | Rose's 20th Year</title>
+  <style>
+    :root {
+      --bg-deep: #110b14;
+      --bg-card: rgba(29, 19, 34, 0.94);
+      --rose: #e66b8d;
+      --rose-soft: #f5b6c8;
+      --gold: #e7c582;
+      --text: #fbf6f8;
+      --muted: #cab7c2;
+      --border: rgba(231, 197, 130, 0.28);
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(230, 107, 141, 0.18), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(231, 197, 130, 0.14), transparent 42%),
+        var(--bg-deep);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #sparkles-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #confetti-canvas { z-index: 40; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(17, 11, 20, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pill-btn:hover { background: rgba(230, 107, 141, 0.22); border-color: var(--rose-soft); }
+
+    .track-badge {
+      font-size: 0.72rem;
+      color: var(--gold);
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app {
+      position: relative;
+      z-index: 10;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+      min-height: calc(100vh - 58px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .step {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.35s ease both;
+    }
+    .step.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--gold);
+      border: 1px solid rgba(231, 197, 130, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+      background: rgba(231, 197, 130, 0.08);
+    }
+
+    h1, h2 { margin: 0 0 10px; line-height: 1.35; color: #fff; }
+    h1 { font-size: 1.65rem; }
+    h2 { font-size: 1.32rem; }
+    p { margin: 0 0 14px; line-height: 1.75; color: var(--muted); font-size: 0.96rem; }
+
+    .lang-row { display: flex; gap: 10px; margin: 14px 0 18px; }
+    .lang-choice {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lang-choice.active {
+      background: linear-gradient(135deg, var(--rose), #b9486d);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(10, 6, 13, 0.65);
+      color: #fff;
+      font-size: 1.05rem;
+      text-align: center;
+      letter-spacing: 0.25em;
+      outline: none;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    .input-box:focus { border-color: var(--rose); }
+
+    .hint-msg {
+      min-height: 22px;
+      font-size: 0.86rem;
+      color: #ff9cb6;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary, .btn-secondary {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose), #be476d);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(230, 107, 141, 0.32);
+    }
+    .btn-primary:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .icons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .icon-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-tile.tapped {
+      background: rgba(230, 107, 141, 0.24);
+      border-color: var(--gold);
+      transform: scale(0.95);
+    }
+
+    .note-box {
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(231, 197, 130, 0.08);
+      border: 1px dashed rgba(231, 197, 130, 0.35);
+      color: var(--gold);
+      text-align: center;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .corners-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .corner-btn {
+      padding: 26px 12px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .corner-btn.hit { background: rgba(230, 107, 141, 0.32); border-color: var(--gold); }
+
+    .candle-stage { text-align: center; padding: 24px 0 10px; }
+
+
+    .candle-click-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 24px 0 8px;
+      margin: 0 auto 10px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+    .candle-click-btn:hover { transform: scale(1.03); }
+    .smoke-container {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 64px;
+      pointer-events: none;
+    }
+    .smoke-puff {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      transform: translateX(-50%);
+      animation: smokeRise 1.6s ease-out forwards;
+    }
+    @keyframes smokeRise {
+      0% { opacity: 0.55; transform: translate(-50%, 0) scale(0.6); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 12px)), -54px) scale(2.1); }
+    }
+    .candle-stick {
+      width: 96px;
+      height: 76px;
+      margin: 0 auto;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fbcfe8 0%, #f9a8d4 52%, #fb7185 100%);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 16px 28px rgba(236, 72, 153, 0.32), inset 0 -8px 16px rgba(159, 18, 57, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .candle-stick .candle-number {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #241022;
+      line-height: 1;
+      margin: 0;
+      display: block;
+    }
+    .cake-base {
+      width: 196px;
+      height: 32px;
+      margin: -6px auto 0;
+      border-radius: 18px 18px 10px 10px;
+      background: linear-gradient(90deg, #fde68a 0%, #fef9c3 50%, #fde68a 100%);
+      border-bottom: 4px solid rgba(244, 114, 182, 0.72);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+    }
+    .cake-plate {
+      width: 228px;
+      height: 10px;
+      margin: 4px auto 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .tulip-btn {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      border-radius: 26px !important;
+      padding: 14px 18px !important;
+    }
+    .tulip-btn:hover { background: rgba(255, 255, 255, 0.1) !important; }
+    .tulip-svg-wrap {
+      width: 256px;
+      height: 216px;
+    }
+
+    .candle-stick {
+      width: 58px;
+      height: 112px;
+      margin: 0 auto 10px;
+      border-radius: 14px 14px 10px 10px;
+      background: linear-gradient(90deg, #f8dce6 0%, #fff7fa 45%, #d68aa5 100%);
+      border: 1px solid rgba(231, 197, 130, 0.55);
+      box-shadow: inset 0 -10px 18px rgba(185, 71, 109, 0.28), 0 12px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .candle-wick {
+      width: 3px;
+      height: 12px;
+      background: #2b1d26;
+      margin: 0 auto -2px;
+      border-radius: 2px;
+    }
+    .candle-number {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #8f2d4c;
+      line-height: 1;
+      margin-bottom: 0;
+    }
+    .tulip-svg-wrap {
+      width: 190px;
+      height: 185px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s ease, filter 0.45s ease;
+    }
+    .tulip-btn.bloomed .tulip-svg-wrap {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 42px rgba(231, 197, 130, 0.35));
+    }
+    .finale-single-photo {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .finale-single-photo img {
+      width: 100%;
+      max-width: 100%;
+      max-height: none;
+      height: auto;
+      object-fit: contain;
+      background: rgba(12, 7, 15, 0.55);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      display: block;
+      margin: 0 auto;
+    }
+    .finale-single-photo img.show { opacity: 1; transform: translateY(0); }
+
+    .candle-number {
+      font-size: 3.4rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+    .flame {
+      display: block;
+      width: 24px;
+      height: 36px;
+      margin: 0 auto 6px;
+      background: radial-gradient(circle at 50% 70%, #fff7c2 0%, #ffb703 48%, #fb8500 80%, transparent 100%);
+      border-radius: 50% 50% 45% 45%;
+      box-shadow: 0 0 28px rgba(255, 183, 3, 0.8);
+      animation: flicker 0.9s infinite alternate ease-in-out;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .flame.out { opacity: 0; transform: scale(0.1) translateY(-20px); }
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-3deg); }
+      to { transform: scale(1.08) rotate(3deg); }
+    }
+
+    .tulip-stage { text-align: center; padding: 16px 0; }
+    .tulip-btn {
+      background: radial-gradient(circle, rgba(255,255,255,0.14), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 26px;
+      padding: 20px 26px;
+      font-size: 3.6rem;
+      cursor: pointer;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .tulip-btn.bloomed {
+      transform: scale(1.08);
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.35), 0 0 70px rgba(231, 197, 130, 0.25);
+    }
+
+    .quote-card {
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-inline-start: 3px solid var(--gold);
+      color: #fff;
+      font-size: 1rem;
+      line-height: 1.85;
+    }
+
+    .teaser-img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      margin: 12px 0;
+      display: block;
+    }
+
+    .yn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .yn-row button {
+      flex: 1;
+      padding: 13px 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      font-family: inherit;
+      border: none;
+    }
+    .btn-yes { background: linear-gradient(135deg, var(--rose), #b9476d); color: #fff; }
+    .btn-no { background: rgba(255, 255, 255, 0.1); color: #ffdce6; border: 1px solid var(--border) !important; }
+
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 18px; }
+    .photo-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .photo-card img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .photo-cap { padding: 10px; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+
+    .finale-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .finale-photos .main-photo { grid-column: 1 / -1; max-height: 360px; object-fit: cover; object-position: top; }
+    .finale-photos img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .finale-photos img.show { opacity: 1; transform: translateY(0); }
+
+    .letter-box {
+      background: rgba(12, 7, 15, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      line-height: 1.95;
+      font-size: 0.96rem;
+      color: #fbf3f6;
+      white-space: pre-line;
+      margin-bottom: 14px;
+      min-height: 140px;
+    }
+
+        .forever-badge {
+      text-align: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 14px 0 18px;
+      background: linear-gradient(90deg, #f39bb5 0%, #ffffff 50%, #f5e29c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 0.04em;
+      filter: drop-shadow(0 0 14px rgba(243, 155, 181, 0.25));
+    }
+    .forever-badge.en-script {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.65rem;
+      letter-spacing: 0.03em;
+    }
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .action-row button { flex: 1; min-width: 130px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-content { max-width: 500px; width: 100%; text-align: center; }
+    .modal-content img { max-width: 100%; max-height: 75vh; border-radius: 16px; border: 1px solid var(--border); }
+    .modal-content p { margin-top: 10px; color: #fff; }
+
+    .missing-note {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: #ffb3c6;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sparkles-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <audio id="audio-track-1" loop preload="auto"></audio>
+  <audio id="audio-track-2" loop preload="auto"></audio>
+
+  <header class="topbar">
+    <div class="topbar-group">
+      <button class="pill-btn" id="music-toggle-btn" type="button">▶</button>
+      <button class="pill-btn" id="track-switch-btn" type="button">⇄</button>
+      <span class="track-badge" id="track-label">Happy Birthday</span>
+    </div>
+    <div class="topbar-group">
+      <button class="pill-btn" id="lang-toggle-btn" type="button">English</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="step active" id="step-gate">
+      <span class="eyebrow" data-i18n="gate_date">30 / 12 • سنة العشرين</span>
+      <h1 data-i18n="gate_title">أهلاً يا روز في يومك العشرين ✨</h1>
+      <p data-i18n="gate_desc">دي رحلة صغيرة معمولة ليكي مخصوص.. اختاري لغتك واكتبي الباسورد عشان نبدأ.</p>
+
+      <div class="lang-row">
+        <button class="lang-choice active" type="button" data-set-lang="ar">العربية</button>
+        <button class="lang-choice" type="button" data-set-lang="en">English</button>
+      </div>
+
+      <input class="input-box" id="passcode-input" type="password" inputmode="numeric" maxlength="4" placeholder="اكتبي الباسورد..." autocomplete="off" />
+      <div class="hint-msg" id="passcode-hint"></div>
+      <button class="btn-primary" id="enter-btn" type="button" data-i18n="gate_enter">دخول الرحلة</button>
+    </section>
+
+    <section class="step" id="step-icons">
+      <span class="eyebrow" data-i18n="c1_badge">تحدي 1 من 5</span>
+      <h2 data-i18n="c1_title">المسي كل أيقونة عشان نفتح المرحلة الجاية</h2>
+      <div class="icons-grid" id="icons-grid">
+        <button class="icon-tile" type="button" data-idx="0">🎂</button>
+        <button class="icon-tile" type="button" data-idx="1">❤️</button>
+        <button class="icon-tile" type="button" data-idx="2">🎮</button>
+        <button class="icon-tile" type="button" data-idx="3">⭐</button>
+        <button class="icon-tile" type="button" data-idx="4">✨</button>
+        <button class="icon-tile" type="button" data-idx="5">🌷</button>
+      </div>
+      <div class="note-box" id="icon-note" data-i18n="c1_prompt">اضغطي على أي أيقونة...</div>
+      <button class="btn-primary" id="c1-next-btn" type="button" disabled data-i18n="next_btn">التالي</button>
+    </section>
+
+    <section class="step" id="step-gaze">
+      <span class="eyebrow" id="gaze-progress">0 / 4</span>
+      <h2 data-i18n="c2_title">تحدي البصّات 👀</h2>
+      <p data-i18n="c2_desc">اضغطي على الزوايا بالترتيب ده: يمين فوق ← شمال تحت ← يمين تحت ← شمال فوق</p>
+      <div class="corners-grid">
+        <button class="corner-btn" type="button" data-corner="tr" data-i18n="corner_tr">يمين فوق ↗</button>
+        <button class="corner-btn" type="button" data-corner="tl" data-i18n="corner_tl">شمال فوق ↖</button>
+        <button class="corner-btn" type="button" data-corner="br" data-i18n="corner_br">يمين تحت ↘</button>
+        <button class="corner-btn" type="button" data-corner="bl" data-i18n="corner_bl">شمال تحت ↙</button>
+      </div>
+      <div class="hint-msg" id="gaze-msg"></div>
+      <button class="btn-primary" id="c2-next-btn" type="button" disabled data-i18n="next_btn">التالي</button>
+    </section>
+
+    <section class="step" id="step-candle">
+      <span class="eyebrow" data-i18n="c3_badge">تحدي 3 من 5</span>
+      <h2 data-i18n="c3_title">اتمني أمنية واطفي الشمعة رقم 20</h2>
+      <div class="candle-stage">
+        <button type="button" class="candle-click-btn" id="candle-click-btn" aria-label="Blow out candle 20">
+          <div class="smoke-container" id="smoke-container"></div>
+          <span class="flame" id="candle-flame"></span>
+          <div class="candle-wick"></div>
+          <div class="candle-stick">
+            <div class="candle-number">20</div>
+          </div>
+          <div class="cake-base"></div>
+          <div class="cake-plate"></div>
+        </button>
+      </div>
+      <p id="candle-status" style="text-align:center;" data-i18n="c3_desc">اضغطي على الزر عشان تطفي الشمعة...</p>
+      <button class="btn-primary" id="blow-btn" type="button" data-i18n="c3_btn">اطفي الشمعة</button>
+      <button class="btn-primary" id="c3-next-btn" type="button" style="display:none; margin-top:10px;" data-i18n="next_btn">التالي</button>
+    </section>
+
+    <section class="step" id="step-tulip">
+      <span class="eyebrow" data-i18n="tulip_badge">محطة خاصة</span>
+      <h2 data-i18n="tulip_title">بوكيه توليب أبيض ليكي يا روز</h2>
+      <div class="tulip-stage">
+        <button class="tulip-btn" id="tulip-btn" type="button" aria-label="White Tulips">
+          <span class="tulip-svg-wrap">
+            <svg viewBox="0 0 260 220" width="250" height="210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Wrapping paper -->
+              <path d="M70 125 L130 210 L190 125 Z" fill="rgba(244,114,182,0.28)" stroke="#fbcfe8" stroke-width="2"/>
+              <path d="M55 110 L130 210 L205 110 L175 95 L130 122 L85 95 Z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+              <!-- Stems -->
+              <path d="M130 185 Q128 125 130 70" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
+              <path d="M130 185 Q108 135 88 88" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M130 185 Q152 135 172 88" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M130 185 Q118 140 105 108" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+              <path d="M130 185 Q142 140 155 108" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+              <!-- Leaves -->
+              <path d="M126 165 Q95 140 76 112 Q105 120 126 155 Z" fill="#15803d" opacity="0.85"/>
+              <path d="M134 165 Q165 140 184 112 Q155 120 134 155 Z" fill="#15803d" opacity="0.85"/>
+              <!-- Center White Tulip -->
+              <g transform="translate(130,58)">
+                <path d="M0 -34 C-16 -24 -22 -2 -14 14 C-6 24 6 24 14 14 C22 -2 16 -24 0 -34 Z" fill="#ffffff" stroke="#fde68a" stroke-width="1.5"/>
+                <path d="M0 -28 C-7 -18 -8 2 0 16 C8 2 7 -18 0 -28 Z" fill="#fdf2f8"/>
+              </g>
+              <!-- Left Tulip -->
+              <g transform="translate(86,78) rotate(-22)">
+                <path d="M0 -26 C-12 -18 -16 -2 -10 10 C-4 18 4 18 10 10 C16 -2 12 -18 0 -26 Z" fill="#f8fafc" stroke="#fbcfe8" stroke-width="1.2"/>
+              </g>
+              <!-- Right Tulip -->
+              <g transform="translate(174,78) rotate(22)">
+                <path d="M0 -26 C-12 -18 -16 -2 -10 10 C-4 18 4 18 10 10 C16 -2 12 -18 0 -26 Z" fill="#f8fafc" stroke="#fbcfe8" stroke-width="1.2"/>
+              </g>
+              <!-- Mid Left Tulip -->
+              <g transform="translate(105,98) rotate(-10)">
+                <path d="M0 -22 C-10 -15 -14 -2 -8 8 C-3 15 3 15 8 8 C14 -2 10 -15 0 -22 Z" fill="#fff1f2" stroke="#fde68a" stroke-width="1"/>
+              </g>
+              <!-- Mid Right Tulip -->
+              <g transform="translate(155,98) rotate(10)">
+                <path d="M0 -22 C-10 -15 -14 -2 -8 8 C-3 15 3 15 8 8 C14 -2 10 -15 0 -22 Z" fill="#fff1f2" stroke="#fde68a" stroke-width="1"/>
+              </g>
+              <!-- Ribbon bow -->
+              <circle cx="130" cy="176" r="6" fill="#f472b6"/>
+              <path d="M124 176 Q106 164 108 180 Q114 186 126 178 Z" fill="#ec4899"/>
+              <path d="M136 176 Q154 164 152 180 Q146 186 134 178 Z" fill="#ec4899"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+      <p id="tulip-hint" style="text-align:center;" data-i18n="tulip_hint">المسي البوكيه عشان يفتح</p>
+      <div class="quote-card" id="tulip-quote" style="display:none;"></div>
+      <button class="btn-primary" id="tulip-next-btn" type="button" disabled data-i18n="next_btn">التالي</button>
+    </section>
+
+    <section class="step" id="step-quiz">
+      <span class="eyebrow" id="quiz-badge">12:00 AM</span>
+      <h2 id="quiz-title"></h2>
+      <p id="quiz-desc"></p>
+      <img id="quiz-teaser-img" class="teaser-img" alt="Teaser" style="display:none;" />
+      <div class="hint-msg" id="quiz-funny-msg"></div>
+      <div class="yn-row" id="quiz-buttons"></div>
+    </section>
+
+    <section class="step" id="step-gallery">
+      <span class="eyebrow" data-i18n="gal_badge">من صغرك لحد العشرين</span>
+      <h2 data-i18n="gal_title">رحلة الـ Glow-up الرسمية ✨</h2>
+      <p data-i18n="gal_desc">اضغطي على أي صورة عشان تكبّريها وتقريها براحتك.</p>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <button class="btn-primary" id="gal-next-btn" type="button" data-i18n="gal_next">للمفاجأة الأخيرة</button>
+    </section>
+
+    <section class="step" id="step-final">
+      <span class="eyebrow" data-i18n="fin_badge">الختام • 30/12</span>
+      <h1 data-i18n="fin_title">كل سنة وأنتِ طيبة يا روز ♥</h1>
+
+      <div class="finale-single-photo">
+        <img id="fin-img-1" alt="Rose & Mahmoud AI Portrait" />
+      </div>
+
+      <div class="letter-box" id="final-letter"></div>
+      <div class="forever-badge" id="forever-badge">للأبد ودايماً ♥</div>
+
+      <div class="action-row">
+        <button class="btn-secondary" id="skip-type-btn" type="button" data-i18n="fin_skip">إظهار الرسالة كاملة</button>
+        <button class="btn-secondary" id="copy-letter-btn" type="button" data-i18n="fin_copy">نسخ الرسالة</button>
+        <button class="btn-primary" id="replay-btn" type="button" data-i18n="fin_replay">إعادة الرحلة</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="img-modal">
+    <div class="modal-content">
+      <img id="modal-img" src="" alt="" />
+      <p id="modal-cap"></p>
+      <button class="btn-secondary" id="modal-close" type="button" style="max-width:180px; margin:8px auto 0;">✕</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PASSCODE = "3012";
+      const AUDIO_FILES = {
+        track1: "./happybirthday.mp3.mpeg",
+        track2: "./celebration.mp3.mpeg"
+      };
+      const MEDIA_FILES = {
+        childhood1: "./baby1.jpeg",
+        childhood2: "./baby2.jpeg",
+        childhood3: "./baby3.jpeg",
+        current:    "./rose.jpeg",
+        couple:     "./couples.jpeg"
+      };
+
+      const i18n = {
+        ar: {
+          lang_toggle: "English",
+          track1: "Happy Birthday",
+          track2: "Celebration",
+          gate_date: "30 / 12 • سنة العشرين",
+          gate_title: "أهلاً يا روز في يومك العشرين ✨",
+          gate_desc: "دي رحلة صغيرة معمولة ليكي مخصوص.. اختاري لغتك واكتبي الباسورد عشان نبدأ.",
+          gate_placeholder: "اكتبي الباسورد...",
+          gate_enter: "دخول الرحلة",
+          gate_wrong: "غلط يا سكرتي 😄 (تلميح: يوم ميلادك وشهرك)",
+          c1_badge: "تحدي 1 من 5",
+          c1_title: "المسي كل أيقونة عشان نفتح المرحلة الجاية",
+          c1_prompt: "اضغطي على أي أيقونة...",
+          c1_notes: [
+            "كل سنة وأنتِ أجمل حاجة حصلت في أيامي 🎂",
+            "الوضوح والأمان معاكي ليهم طعم تاني ❤️",
+            "أحلى ذكريات هارتوبيا كانت وإحنا سوا 🎮",
+            "نجمة في حياتي مش بتطفي أبداً ⭐",
+            "تفاصيلك الصغيرة بتخليني أبتسم غصب عني ✨",
+            "التوليب الأبيض بيليق بنقاء قلبك 🌷"
+          ],
+          next_btn: "التالي",
+          c2_title: "تحدي البصّات 👀",
+          c2_desc: "اضغطي على الزوايا بالترتيب ده: يمين فوق ← شمال تحت ← يمين تحت ← شمال فوق",
+          corner_tr: "يمين فوق ↗",
+          corner_tl: "شمال فوق ↖",
+          corner_br: "يمين تحت ↘",
+          corner_bl: "شمال تحت ↙",
+          c2_wrong: "لا يا شقية، هنبدأ من الأول 😉",
+          c2_done: "شاطرة يا روز! التحدي ده عدّى بنجاح ✨",
+          c3_badge: "تحدي 3 من 5",
+          c3_title: "اتمني أمنية واطفي الشمعة رقم 20",
+          c3_desc: "اضغطي على الزر عشان تطفي الشمعة...",
+          c3_btn: "اطفي الشمعة",
+          c3_done: "اتحقق بإذن الله.. سنة عشرين مليانة أمان وضحك 🎉",
+          tulip_badge: "محطة خاصة",
+          tulip_title: "بوكيه توليب أبيض ليكي يا روز",
+          tulip_hint: "المسي البوكيه عشان يفتح",
+          tulip_quote: "«وإذا الورد شُبّه بحُسنكِ، فالتوليب الأبيض أصدقُ ما قيل في النقاء.. ولأنّكِ لستِ كباقي الزهور، نُسب الوردُ إليكِ يا روز.»",
+          gal_badge: "من صغرك لحد العشرين",
+          gal_title: "رحلة الـ Glow-up الرسمية ✨",
+          gal_desc: "اضغطي على أي صورة عشان تكبّريها وتقريها براحتك.",
+          gal_next: "للمفاجأة الأخيرة",
+          fin_badge: "الختام • 30/12",
+          fin_title: "كل سنة وأنتِ طيبة يا روز ♥",
+          fin_forever: "للأبد ودايماً ♥",
+          fin_skip: "إظهار الرسالة كاملة",
+          fin_copy: "نسخ الرسالة",
+          fin_copied: "اتنسخت الرسالة ♥",
+          fin_replay: "إعادة الرحلة",
+          no_flip_msg: "محاولة لطيفة 😄 مفيش غير Yes!",
+          letter: `يا روز.. السنة العشرين مش مجرد رقم بيتغير في بطاقتك، ده باب جديد بيتفتح وأنا واقف جنبك بكل هدوئي ولهفتي. عدّينا على أيام تقيلة ومشاغل ومواعيد مش دايماً سهلة، بس أكتر حاجة بتخليني أرتاح وأنا ببص للي بيننا إننا بنعرف نرجع لبعض بوضوح، من غير لف ولا توتر، وإنك بتعرفي تكوني قلبي وضحكتي في نفس الوقت.
+
+بحب فيكي إنك بتديني مساحة أكون سندك وثباتك، وبحب كل تفصيلة صغيرة بتخلي يومي معاكي ليه طعم—من كلامك اللي بيطمن، لخوفك عليا، لحد قعدتنا في هارتوبيا وكل لحظة بنبني فيها ذكرياتنا خطوة بخطوة.
+
+الموقع ده والتحديات اللي عدّيتي بيها قبله كانوا مجرد طريقة أقولك بيها إن الوصول ليكي يستاهل أي تعب؛ كل ضغطة وكل خطوة كانت بتفكرني إنك أغلى حاجة كسبتها. ومع الصورة دي اللي جمعتنا في كادر واحد، بوعدك إن سنة العشرين تكون سنة أهدى، أوضح، وأقرب للي بنتمناه—سواء في كلامنا، في أحلامنا، أو في اليوم اللي هنقفل فيه المسافات ونعيش اللي حكينا عنه بجد.
+
+كل سنة وإنتِ أماني وروحي، ويا رب دايماً أكون أول سبب لابتسامتك.`
+        },
+        en: {
+          lang_toggle: "العربية",
+          track1: "Happy Birthday",
+          track2: "Celebration",
+          gate_date: "30 / 12 • Turning 20",
+          gate_title: "Welcome Rose to Your 20th Year ✨",
+          gate_desc: "A small private journey made just for you.. choose your language and enter the passcode to begin.",
+          gate_placeholder: "Enter passcode...",
+          gate_enter: "Enter the Journey",
+          gate_wrong: "Wrong one, sweetie 😄 (Hint: your birthday day & month)",
+          c1_badge: "Challenge 1 of 5",
+          c1_title: "Tap every icon to unlock the next step",
+          c1_prompt: "Tap any icon...",
+          c1_notes: [
+            "Happy birthday to the sweetest part of my days 🎂",
+            "Clarity and safety with you feel different ❤️",
+            "My favorite Heartopia memories are with you 🎮",
+            "A star in my life that never dims ⭐",
+            "Your little details make me smile effortlessly ✨",
+            "White tulips match the purity of your heart 🌷"
+          ],
+          next_btn: "Next",
+          c2_title: "Gaze Sequence Challenge 👀",
+          c2_desc: "Tap the corners in this exact order: Top-Right → Bottom-Left → Bottom-Right → Top-Left",
+          corner_tr: "Top-Right ↗",
+          corner_tl: "Top-Left ↖",
+          corner_br: "Bottom-Right ↘",
+          corner_bl: "Bottom-Left ↙",
+          c2_wrong: "No, naughty one, we start from the beginning 😉",
+          c2_done: "Nailed it, Rose! Challenge cleared ✨",
+          c3_badge: "Challenge 3 of 5",
+          c3_title: "Make a wish & blow out candle #20",
+          c3_desc: "Tap the button to blow out the flame...",
+          c3_btn: "Blow Out Candle",
+          c3_done: "May it come true — wishing you a year of peace & laughter 🎉",
+          tulip_badge: "Special Stop",
+          tulip_title: "A White Tulip Bouquet for You, Rose",
+          tulip_hint: "Tap the bouquet to make it bloom",
+          tulip_quote: "“If flowers are ever compared to your grace, white tulips are the truest proof of purity—and because you are never like the rest, every bloom is named after you, Rose.”",
+          gal_badge: "From Little You to 20",
+          gal_title: "The Official Glow-up Journey ✨",
+          gal_desc: "Tap any photo to zoom in.",
+          gal_next: "Go to the Finale",
+          fin_badge: "Finale • 30/12",
+          fin_title: "Happy 20th Birthday, Rose ♥",
+          fin_forever: "Forever & Always ♥",
+          fin_skip: "Show Full Letter",
+          fin_copy: "Copy Letter",
+          fin_copied: "Letter Copied ♥",
+          fin_replay: "Replay",
+          no_flip_msg: "Nice try 😄 Only Yes is allowed!",
+          letter: `Rose.. turning twenty isn't just a number changing on your ID—it's a new door opening while I stand right beside you with all my calm and eagerness. We've been through heavy days, busy schedules, and timing that wasn't always easy, yet what comforts me most about us is how clearly we always find our way back to each other, with no games or tension, and how you manage to be both my heart and my laugh at once.
+
+I love how you give me space to be your anchor and steady ground, and I love every small detail that gives our days flavor—from your reassuring words and how you care for me, to our time in Heartopia and every memory we build step by step.
+
+This page and every challenge before it were just my way of saying reaching you is worth every effort; every tap and every step reminded me you're the most precious thing I've ever gained. With this portrait bringing us into one frame, I promise your twentieth year will be calmer, clearer, and closer to everything we wish for—in our talks, our dreams, and the day we close the distance and live what we talked about for real.
+
+Happy birthday, my peace and my soul—may I always be the first reason behind your smile.`
+        }
+      };
+
+      const photos = [
+        { src: MEDIA_FILES.childhood1, ar: "من وأنتِ صغيرة وعندك كاريزما كاملة—الجاكيت الجينز ده كان بداية الهيبة.", en: "Even as a toddler with the denim vest, the main-character energy was already loaded." },
+        { src: MEDIA_FILES.childhood2, ar: "الجدية في الصورة دي كأنها رايحة تمضي عقد شركة مش صورة طفولة.", en: "That ID-photo seriousness looks like you were about to sign a corporate contract." },
+        { src: MEDIA_FILES.childhood3, ar: "بالطو بينك وعصاية سحرية.. يعني السحر كان شغال من زمان ولسه مأثر فيا.", en: "Pink coat and a magic wand—no wonder I'm still under your spell." },
+        { src: MEDIA_FILES.current,    ar: "الـ Glow-up وصل رسمياً: الفستان اللبني ده قفل أي مقارنة في السنة العشرين.", en: "Official glow-up unlocked: this icy-blue dress ends the debate for 20." }
+      ];
+
+      const quizSteps = [
+        { badge: "12:00 AM", ar: { title: "أهلاً يا كبيرة! ✨", desc: "يا رب يكون يومك كان حلو، عشان دلوقتي بدأ يوم جديد.. الساعة عدّت 12 وده معناه إن النهاردة يومك!", yes: "كملي يا ست الكل ❤️" }, en: { title: "Welcome Big Girl! ✨", desc: "Hope you had a nice day today yeah? Because now it's a new day! It just hit 12am which MEANS!!!", yes: "Keep going, my queen ❤️" } },
+        { badge: "Teaser", img: MEDIA_FILES.childhood2, ar: { title: "عارفة مين دي؟", desc: "بتفكرك بمين الصورة العسل دي؟", yes: "أكيد أنا 😄" }, en: { title: "Do you recognize who those might relate to?", desc: "Take a wild guess...", yes: "Definitely me 😄" } },
+        { badge: "Ready?", ar: { title: "خلاص خلاص هختصرها!", desc: "هنسأل شوية أسئلة سريعة.. جاهزة؟؟", yes: "جاهزة ❤️", no: "لا" }, en: { title: "Okay okay finnee!", desc: "I'll make this quick! We'll just go through some questions, you ready??", yes: "Yes ❤️", no: "No" } },
+        { badge: "1 / 4", ar: { title: "انتي عارفه يا روز انتي بتاعتي، صح؟", desc: "", yes: "أيوه ❤️", no: "لا" }, en: { title: "You're mine Rose, right?", desc: "", yes: "Yes ❤️", no: "No" } },
+        { badge: "2 / 4", ar: { title: "إحنا اتعرفنا في هارتوبيا، فاكرة؟", desc: "", yes: "أيوه ❤️", no: "لا" }, en: { title: "We met in Heartopia, remember?", desc: "", yes: "Yes ❤️", no: "No" } },
+        { badge: "3 / 4", ar: { title: "أنا عمري ما بأزعجك، صح؟", desc: "", yes: "أيوه ❤️", no: "لا" }, en: { title: "I never annoy you, right?", desc: "", yes: "Yes ❤️", no: "No" } },
+        { badge: "4 / 4", ar: { title: "هتفضلي معايا دايماً؟", desc: "", yes: "أيوه ❤️", no: "لا" }, en: { title: "Will you always be with me?", desc: "", yes: "Yes ❤️", no: "No" } }
+      ];
+
+      let currentLang = "ar";
+      let currentStep = "step-gate";
+      let isPlaying = false;
+      let activeTrack = 1;
+      let typeTimer = null;
+      let quizIdx = 0;
+      const tappedIcons = new Set();
+      const gazeTarget = ["tr", "bl", "br", "tl"];
+      let gazeSeq = [];
+
+      const audio1 = document.getElementById("audio-track-1");
+      const audio2 = document.getElementById("audio-track-2");
+      const musicBtn = document.getElementById("music-toggle-btn");
+      const switchBtn = document.getElementById("track-switch-btn");
+      const trackLabel = document.getElementById("track-label");
+
+      function attachImageFallback(imgEl, src) {
+        imgEl.onerror = function () {
+          if (imgEl.dataset.fallbackApplied) return;
+          imgEl.dataset.fallbackApplied = "1";
+          imgEl.style.display = "none";
+          const note = document.createElement("div");
+          note.className = "missing-note";
+          note.textContent = "لم يتم العثور على الملف: " + src;
+          imgEl.parentNode.insertBefore(note, imgEl.nextSibling);
+        };
+        imgEl.src = src;
+      }
+
+      attachImageFallback(document.getElementById("fin-img-1"), MEDIA_FILES.couple);
+
+      function getCurrentAudio() {
+        const a = activeTrack === 1 ? audio1 : audio2;
+        const expectedSrc = activeTrack === 1 ? AUDIO_FILES.track1 : AUDIO_FILES.track2;
+        if (!a.getAttribute("src")) a.src = expectedSrc;
+        return a;
+      }
+
+      function updateAudioUI() {
+        musicBtn.textContent = isPlaying ? "⏸" : "▶";
+        trackLabel.textContent = activeTrack === 1 ? i18n[currentLang].track1 : i18n[currentLang].track2;
+      }
+
+      function startMusicIfNeeded() {
+        const a = getCurrentAudio();
+        a.volume = 0.65;
+        a.play().then(() => { isPlaying = true; updateAudioUI(); }).catch(() => {});
+      }
+
+      musicBtn.addEventListener("click", () => {
+        const a = getCurrentAudio();
+        if (isPlaying) { a.pause(); isPlaying = false; }
+        else { a.play().catch(() => {}); isPlaying = true; }
+        updateAudioUI();
+      });
+
+      switchBtn.addEventListener("click", () => {
+        const prev = getCurrentAudio();
+        prev.pause();
+        activeTrack = activeTrack === 1 ? 2 : 1;
+        const next = getCurrentAudio();
+        next.currentTime = 0;
+        next.volume = 0.65;
+        if (isPlaying) next.play().catch(() => {});
+        updateAudioUI();
+      });
+
+      function showStep(id) {
+        document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        currentStep = id;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (id === "step-quiz") renderQuiz();
+        if (id === "step-final") startFinale();
+      }
+
+      function applyLang(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.querySelectorAll("[data-set-lang]").forEach(b => b.classList.toggle("active", b.dataset.setLang === lang));
+        document.getElementById("lang-toggle-btn").textContent = i18n[lang].lang_toggle;
+        document.getElementById("passcode-input").placeholder = i18n[lang].gate_placeholder;
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+          const key = el.dataset.i18n;
+          if (typeof i18n[lang][key] === "string") el.textContent = i18n[lang][key];
+        });
+        document.getElementById("tulip-quote").textContent = i18n[lang].tulip_quote;
+        const fb = document.getElementById("forever-badge");
+        fb.textContent = i18n[lang].fin_forever;
+        if (lang === "en") {
+          fb.dir = "ltr";
+          fb.classList.add("en-script");
+        } else {
+          fb.dir = "rtl";
+          fb.classList.remove("en-script");
+        }
+        updateAudioUI();
+        renderGallery();
+        if (currentStep === "step-quiz") renderQuiz();
+        if (currentStep === "step-final" && !typeTimer) {
+          document.getElementById("final-letter").textContent = i18n[lang].letter;
+        }
+      }
+
+      document.querySelectorAll("[data-set-lang]").forEach(btn => btn.addEventListener("click", () => applyLang(btn.dataset.setLang)));
+      document.getElementById("lang-toggle-btn").addEventListener("click", () => applyLang(currentLang === "ar" ? "en" : "ar"));
+
+      document.getElementById("enter-btn").addEventListener("click", () => {
+        const val = document.getElementById("passcode-input").value.trim();
+        const hint = document.getElementById("passcode-hint");
+        if (val === PASSCODE) { hint.textContent = ""; startMusicIfNeeded(); showStep("step-icons"); }
+        else { hint.textContent = i18n[currentLang].gate_wrong; }
+      });
+
+      document.getElementById("passcode-input").addEventListener("keydown", e => {
+        if (e.key === "Enter") document.getElementById("enter-btn").click();
+      });
+
+      document.querySelectorAll(".icon-tile").forEach(tile => {
+        tile.addEventListener("click", () => {
+          const idx = Number(tile.dataset.idx);
+          tile.classList.add("tapped");
+          tappedIcons.add(idx);
+          document.getElementById("icon-note").textContent = i18n[currentLang].c1_notes[idx];
+          if (tappedIcons.size === 6) document.getElementById("c1-next-btn").disabled = false;
+        });
+      });
+
+      document.getElementById("c1-next-btn").addEventListener("click", () => showStep("step-gaze"));
+
+      document.querySelectorAll(".corner-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const c = btn.dataset.corner;
+          const expected = gazeTarget[gazeSeq.length];
+          const msg = document.getElementById("gaze-msg");
+          if (c === expected) {
+            btn.classList.add("hit");
+            gazeSeq.push(c);
+            document.getElementById("gaze-progress").textContent = gazeSeq.length + " / 4";
+            msg.textContent = "";
+            if (gazeSeq.length === 4) { msg.textContent = i18n[currentLang].c2_done; document.getElementById("c2-next-btn").disabled = false; }
+          } else {
+            gazeSeq = [];
+            document.querySelectorAll(".corner-btn").forEach(b => b.classList.remove("hit"));
+            document.getElementById("gaze-progress").textContent = "0 / 4";
+            msg.textContent = i18n[currentLang].c2_wrong;
+          }
+        });
+      });
+
+      document.getElementById("c2-next-btn").addEventListener("click", () => showStep("step-candle"));
+
+      function blowOutCandle() {
+        const flame = document.getElementById("candle-flame");
+        if (flame.classList.contains("out")) return;
+        flame.classList.add("out");
+        const smoke = document.getElementById("smoke-container");
+        if (smoke) {
+          for (let i = 0; i < 6; i++) {
+            const puff = document.createElement("span");
+            puff.className = "smoke-puff";
+            puff.style.setProperty("--dx", ((i - 2.5) * 9) + "px");
+            puff.style.animationDelay = (i * 0.11) + "s";
+            smoke.appendChild(puff);
+          }
+        }
+        document.getElementById("candle-status").textContent = i18n[currentLang].c3_done;
+        document.getElementById("blow-btn").style.display = "none";
+        document.getElementById("c3-next-btn").style.display = "block";
+        launchConfetti(80);
+      }
+
+      document.getElementById("blow-btn").addEventListener("click", blowOutCandle);
+      document.getElementById("candle-click-btn").addEventListener("click", blowOutCandle);
+
+      document.getElementById("c3-next-btn").addEventListener("click", () => showStep("step-tulip"));
+
+      document.getElementById("tulip-btn").addEventListener("click", () => {
+        document.getElementById("tulip-btn").classList.add("bloomed");
+        document.getElementById("tulip-hint").style.display = "none";
+        const q = document.getElementById("tulip-quote");
+        q.textContent = i18n[currentLang].tulip_quote;
+        q.style.display = "block";
+        document.getElementById("tulip-next-btn").disabled = false;
+        launchConfetti(45);
+      });
+
+      document.getElementById("tulip-next-btn").addEventListener("click", () => { quizIdx = 0; showStep("step-quiz"); });
+
+      let autoSwitchedToTrack2 = false;
+      function switchToTrack(trackNum, autoPlay) {
+        if (activeTrack !== trackNum) {
+          const prev = getCurrentAudio();
+          prev.pause();
+          activeTrack = trackNum;
+          const next = getCurrentAudio();
+          next.currentTime = 0;
+          next.volume = 0.65;
+          if (autoPlay || isPlaying) {
+            next.play().then(() => { isPlaying = true; updateAudioUI(); }).catch(() => { updateAudioUI(); });
+          } else {
+            updateAudioUI();
+          }
+        }
+      }
+
+      function renderQuiz() {
+        const q = quizSteps[quizIdx];
+        if (quizIdx === 1 && !autoSwitchedToTrack2) {
+          autoSwitchedToTrack2 = true;
+          switchToTrack(2, true);
+        }
+        const copy = q[currentLang];
+        document.getElementById("quiz-badge").textContent = q.badge;
+        document.getElementById("quiz-title").textContent = copy.title;
+        document.getElementById("quiz-desc").textContent = copy.desc;
+        document.getElementById("quiz-funny-msg").textContent = "";
+
+        const img = document.getElementById("quiz-teaser-img");
+        const oldNote = img.parentNode.querySelector(".missing-note");
+        if (oldNote) oldNote.remove();
+        if (q.img) {
+          img.style.display = "block";
+          delete img.dataset.fallbackApplied;
+          attachImageFallback(img, q.img);
+        } else {
+          img.style.display = "none";
+        }
+
+        const row = document.getElementById("quiz-buttons");
+        row.innerHTML = "";
+
+        const yesBtn = document.createElement("button");
+        yesBtn.className = "btn-yes";
+        yesBtn.textContent = copy.yes;
+        yesBtn.addEventListener("click", () => {
+          if (quizIdx < quizSteps.length - 1) { quizIdx++; renderQuiz(); }
+          else { showStep("step-gallery"); }
+        });
+        row.appendChild(yesBtn);
+
+        if (copy.no) {
+          const noBtn = document.createElement("button");
+          noBtn.className = "btn-no";
+          noBtn.textContent = copy.no;
+          noBtn.addEventListener("click", () => {
+            noBtn.textContent = copy.yes;
+            noBtn.className = "btn-yes";
+            document.getElementById("quiz-funny-msg").textContent = i18n[currentLang].no_flip_msg;
+            noBtn.onclick = () => {
+              if (quizIdx < quizSteps.length - 1) { quizIdx++; renderQuiz(); }
+              else { showStep("step-gallery"); }
+            };
+          });
+          row.appendChild(noBtn);
+        }
+      }
+
+      function renderGallery() {
+        const grid = document.getElementById("gallery-grid");
+        grid.innerHTML = "";
+        photos.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "photo-card";
+          const img = document.createElement("img");
+          img.alt = "";
+          attachImageFallback(img, p.src);
+          const cap = document.createElement("div");
+          cap.className = "photo-cap";
+          cap.textContent = p[currentLang];
+          card.appendChild(img);
+          card.appendChild(cap);
+          card.addEventListener("click", () => {
+            document.getElementById("modal-img").src = p.src;
+            document.getElementById("modal-cap").textContent = p[currentLang];
+            document.getElementById("img-modal").classList.add("open");
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById("modal-close").addEventListener("click", () => document.getElementById("img-modal").classList.remove("open"));
+      document.getElementById("gal-next-btn").addEventListener("click", () => showStep("step-final"));
+
+      function startFinale() {
+        const finEl = document.getElementById("fin-img-1");
+        if (finEl) {
+          finEl.classList.remove("show");
+          setTimeout(() => finEl.classList.add("show"), 250);
+        }
+        launchConfetti(110);
+        if (typeTimer) clearInterval(typeTimer);
+        const target = document.getElementById("final-letter");
+        const text = i18n[currentLang].letter;
+        target.textContent = "";
+        let i = 0;
+        typeTimer = setInterval(() => {
+          target.textContent += text.charAt(i);
+          i++;
+          if (i >= text.length) { clearInterval(typeTimer); typeTimer = null; }
+        }, 22);
+      }
+
+      document.getElementById("skip-type-btn").addEventListener("click", () => {
+        if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+        document.getElementById("final-letter").textContent = i18n[currentLang].letter;
+      });
+
+      document.getElementById("copy-letter-btn").addEventListener("click", () => {
+        const text = i18n[currentLang].letter;
+        navigator.clipboard?.writeText(text).catch(() => {});
+        const btn = document.getElementById("copy-letter-btn");
+        btn.textContent = i18n[currentLang].fin_copied;
+        setTimeout(() => (btn.textContent = i18n[currentLang].fin_copy), 1800);
+      });
+
+      document.getElementById("replay-btn").addEventListener("click", () => { autoSwitchedToTrack2 = false; location.reload(); });
+
+      const spCanvas = document.getElementById("sparkles-canvas");
+      const spCtx = spCanvas.getContext("2d");
+      const cfCanvas = document.getElementById("confetti-canvas");
+      const cfCtx = cfCanvas.getContext("2d");
+      let sparkles = [];
+      let confetti = [];
+      let animId = null;
+
+      function resizeCanvases() {
+        spCanvas.width = window.innerWidth;
+        spCanvas.height = window.innerHeight;
+        cfCanvas.width = window.innerWidth;
+        cfCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+
+      for (let i = 0; i < 28; i++) {
+        sparkles.push({
+          x: Math.random() * spCanvas.width,
+          y: Math.random() * spCanvas.height,
+          r: Math.random() * 1.8 + 0.6,
+          a: Math.random(),
+          d: (Math.random() - 0.5) * 0.015
+        });
+      }
+
+      function tickAnimations() {
+        if (document.hidden) { animId = requestAnimationFrame(tickAnimations); return; }
+        spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
+        for (let i = 0; i < sparkles.length; i++) {
+          const s = sparkles[i];
+          s.a += s.d;
+          if (s.a <= 0.1 || s.a >= 1) s.d *= -1;
+          spCtx.fillStyle = "rgba(245, 198, 210, " + (s.a * 0.55) + ")";
+          spCtx.beginPath();
+          spCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          spCtx.fill();
+        }
+
+        cfCtx.clearRect(0, 0, cfCanvas.width, cfCanvas.height);
+        if (confetti.length > 0) {
+          confetti = confetti.filter(p => p.y < cfCanvas.height + 20);
+          for (let i = 0; i < confetti.length; i++) {
+            const p = confetti[i];
+            p.x += p.vx; p.y += p.vy; p.rot += 0.06;
+            cfCtx.save();
+            cfCtx.translate(p.x, p.y);
+            cfCtx.rotate(p.rot);
+            cfCtx.fillStyle = p.c;
+            cfCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            cfCtx.restore();
+          }
+        }
+        animId = requestAnimationFrame(tickAnimations);
+      }
+
+      function launchConfetti(count) {
+        const colors = ["#e66b8d", "#e7c582", "#ffffff", "#f5b6c8", "#ff9cb6"];
+        for (let i = 0; i < count; i++) {
+          confetti.push({
+            x: Math.random() * cfCanvas.width,
+            y: -10 - Math.random() * 120,
+            w: Math.random() * 7 + 4,
+            h: Math.random() * 10 + 4,
+            c: colors[i % colors.length],
+            vy: Math.random() * 3.2 + 1.8,
+            vx: (Math.random() - 0.5) * 2.2,
+            rot: Math.random() * Math.PI
+          });
+        }
+      }
+
+      applyLang("ar");
+      tickAnimations();
+    })();
+  </script>
+</body>
+</html>
